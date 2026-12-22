@@ -1,0 +1,5 @@
+id = "live-tokens"
+name = "Live tokens"
+version = "1.1.0"
+contract = "1.22"
+description = "Shows elapsed time, tokens and speed at the top right of a chat while the model works, and the result afterwards"
