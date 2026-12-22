@@ -1,6 +1,6 @@
 {
   "name": "opencode-live-tokens",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "OpenCode Desktop plugin: live token count, speed and elapsed time while the model works",
   "keywords": ["opencode", "opencode-plugin", "tokens", "ollama"],
   "homepage": "https://github.com/yniverz/opencode-live-tokens",

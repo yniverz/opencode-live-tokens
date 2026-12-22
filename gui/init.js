@@ -15,6 +15,17 @@ module.exports = plugin.defineWindow((ctx) => {
     const counter = createCounter();
     const idleSince = new Map();
     let ticking = false;
+    // What each session shows. Only the clock changes it: the app also renders on every frame of its own animations.
+    const shown = new Map();
+
+    function update(now) {
+        for (const id of new Set([...shown.keys(), ...counter.ids()])) {
+            const info = counter.read(id, now);
+            if (info) shown.set(id, info);
+            else shown.delete(id);
+        }
+        changed.Fire();
+    }
 
     // A run whose end was missed (lost connection) goes away once the app has shown it idle for 5 s.
     function dropIdle(now) {
@@ -37,12 +48,13 @@ module.exports = plugin.defineWindow((ctx) => {
         ticking = true;
         task.spawn(async () => {
             while (counter.active()) {
-                dropIdle(System.Now());
-                changed.Fire();
+                const now = System.Now();
+                dropIdle(now);
+                update(now);
                 await task.wait(REFRESH_SECONDS);
             }
             ticking = false;
-            changed.Fire();
+            update(System.Now());
         });
     }
 
@@ -63,12 +75,11 @@ module.exports = plugin.defineWindow((ctx) => {
         at: "session.header",
         render: (view, props) => {
             const id = props.sessionId || "";
-            const version = changed.Version();
-            const info = id ? counter.read(id, System.Now()) : null;
+            const info = shown.get(id);
             if (!info) return null;
             const text = label(info, props.compact === true);
-            return view.Memo("counter", `${id}:${version}:${text}`, () =>
-                ui.text(text, { size: 12, color: "text-weak", tabular: true })
+            return view.Memo("counter", `${id}:${text}`, () =>
+                ui.text(text, { size: 12, color: "text-weak", tabular: true, textAlign: "end" })
             );
         },
     });
